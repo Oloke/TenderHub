@@ -24,7 +24,8 @@
     "@aws-sdk/client-s3": "^3.381.0",
     "@aws-sdk/s3-presigned-post": "^3.381.0",
     "zod": "^3.21.4",
-    "uuid": "^9.0.0"
+    "uuid": "^9.0.0",
+    "@sendgrid/mail": "^8.10.0"
   },
   "devDependencies": {
     "prisma": "5.0.0",
