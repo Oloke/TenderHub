@@ -31,6 +31,12 @@ enum BidStatus {
   AWARDED
 }
 
+enum VendorStatus {
+  PENDING
+  ACTIVE
+  REJECTED
+}
+
 model Role {
   id    String   @id @default(uuid())
   name  RoleName @unique
@@ -96,14 +102,34 @@ model Organization {
 }
 
 model Vendor {
-  id                 String   @id @default(uuid())
+  id                 String       @id @default(uuid())
+  userId             String?
   companyName        String
   registrationNumber String?
   industry           String?
   website            String?
   description        String?
-  createdAt          DateTime @default(now())
+  status             VendorStatus @default(PENDING)
+  createdAt          DateTime     @default(now())
   bids               Bid[]
+  documents          VendorDocument[]
+}
+
+model VendorDocument {
+  id        String @id @default(uuid())
+  vendorId  String
+  vendor    Vendor @relation(fields: [vendorId], references: [id])
+  filename  String
+  s3Key     String
+  createdAt DateTime @default(now())
+}
+
+model VendorDraft {
+  id        String  @id @default(uuid())
+  userId    String  @unique
+  data      Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model TenderCategory {

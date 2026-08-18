@@ -20,7 +20,11 @@
     "clsx": "^1.2.1",
     "next-auth": "^4.22.1",
     "@next-auth/prisma-adapter": "^1.0.5",
-    "bcryptjs": "^2.4.3"
+    "bcryptjs": "^2.4.3",
+    "@aws-sdk/client-s3": "^3.381.0",
+    "@aws-sdk/s3-presigned-post": "^3.381.0",
+    "zod": "^3.21.4",
+    "uuid": "^9.0.0"
   },
   "devDependencies": {
     "prisma": "5.0.0",
