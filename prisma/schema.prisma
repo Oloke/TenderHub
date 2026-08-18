@@ -1,0 +1,147 @@
+// Prisma schema for TenderHub - minimal core models
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RoleName {
+  ADMIN
+  ORGANIZATION
+  VENDOR
+}
+
+enum TenderStatus {
+  DRAFT
+  OPEN
+  CLOSING_SOON
+  CLOSED
+  AWARDED
+  CANCELLED
+}
+
+enum BidStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  SHORTLISTED
+  REJECTED
+  AWARDED
+}
+
+model Role {
+  id    String   @id @default(uuid())
+  name  RoleName @unique
+  users User[]
+}
+
+model User {
+  id         String   @id @default(uuid())
+  email      String   @unique
+  fullName   String?
+  password   String?
+  roleId     String
+  role       Role     @relation(fields: [roleId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Organization {
+  id                 String   @id @default(uuid())
+  name               String
+  registrationNumber String?
+  description        String?
+  contactUserId      String?
+  createdAt          DateTime @default(now())
+  tenders            Tender[]
+}
+
+model Vendor {
+  id                 String   @id @default(uuid())
+  companyName        String
+  registrationNumber String?
+  industry           String?
+  website            String?
+  description        String?
+  createdAt          DateTime @default(now())
+  bids               Bid[]
+}
+
+model TenderCategory {
+  id    String  @id @default(uuid())
+  name  String  @unique
+  tenders Tender[]
+}
+
+model Tender {
+  id                    String       @id @default(uuid())
+  title                 String
+  reference             String       @unique
+  organizationId        String
+  organization          Organization @relation(fields: [organizationId], references: [id])
+  categoryId            String?
+  category              TenderCategory? @relation(fields: [categoryId], references: [id])
+  location              String?
+  description           String?      @db.Text
+  status                TenderStatus @default(DRAFT)
+  estimatedValue        Float?
+  currency              String?
+  publishedAt           DateTime?
+  closingAt             DateTime?
+  createdAt             DateTime     @default(now())
+  documents             TenderDocument[]
+  bids                  Bid[]
+}
+
+model TenderDocument {
+  id        String  @id @default(uuid())
+  tenderId  String
+  tender    Tender  @relation(fields: [tenderId], references: [id])
+  filename  String
+  s3Key     String
+  createdAt DateTime @default(now())
+}
+
+model Bid {
+  id             String   @id @default(uuid())
+  tenderId       String
+  tender         Tender   @relation(fields: [tenderId], references: [id])
+  vendorId       String?
+  vendor         Vendor?  @relation(fields: [vendorId], references: [id])
+  reference      String   @unique
+  status         BidStatus @default(DRAFT)
+  totalValue     Float?
+  submittedAt    DateTime?
+  documents      BidDocument[]
+  createdAt      DateTime @default(now())
+}
+
+model BidDocument {
+  id        String @id @default(uuid())
+  bidId     String
+  bid       Bid    @relation(fields: [bidId], references: [id])
+  filename  String
+  s3Key     String
+  createdAt DateTime @default(now())
+}
+
+model Notification {
+  id        String  @id @default(uuid())
+  userId    String
+  type      String
+  payload   Json?
+  isRead    Boolean @default(false)
+  createdAt DateTime @default(now())
+}
+
+model AuditLog {
+  id        String  @id @default(uuid())
+  userId    String?
+  action    String
+  target    String?
+  details   Json?
+  createdAt DateTime @default(now())
+}
